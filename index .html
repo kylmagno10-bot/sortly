@@ -114,7 +114,8 @@ label.cb{display:flex;gap:10px;align-items:center;min-width:0;flex:1;cursor:poin
 
 <div class="bar" id="bar" hidden>
   <div>
-    <button class="btn sec" id="btnAdd">+ Add</button>
+    <button class="btn sec" id="btnAdd">+ Files</button>
+    <button class="btn sec" id="btnAddFolder">+ Folder</button>
     <button class="btn" id="btnZip">Download sorted ZIP</button>
     <button class="btn sec" id="btnCustom">⚙︎</button>
   </div>
@@ -256,7 +257,7 @@ $("list").addEventListener("change", e => {
   refreshSel();
 });
 $("btnFiles").onclick = $("btnAdd").onclick = () => $("inFiles").click();
-$("btnFolder").onclick = () => $("inFolder").click();
+$("btnFolder").onclick = $("btnAddFolder").onclick = () => $("inFolder").click();
 $("inFiles").onchange = e => { addFiles([...e.target.files]); e.target.value = ""; };
 $("inFolder").onchange = e => { addFiles([...e.target.files]); e.target.value = ""; };
 
