@@ -257,7 +257,27 @@ $("list").addEventListener("change", e => {
   refreshSel();
 });
 $("btnFiles").onclick = $("btnAdd").onclick = () => $("inFiles").click();
-$("btnFolder").onclick = $("btnAddFolder").onclick = () => $("inFolder").click();
+async function walkDir(dir, out, depth = 0){
+  for await (const [name, h] of dir.entries()){
+    if (name.startsWith(".")) continue;
+    if (h.kind === "file"){ try { out.push(await h.getFile()); } catch(e){} }
+    else if (depth < 8) await walkDir(h, out, depth + 1);
+  }
+}
+async function pickFolder(){
+  if (!window.showDirectoryPicker){ $("inFolder").click(); return; }
+  try {
+    const dir = await showDirectoryPicker({ id: "sortly", mode: "read" });
+    toast("Reading folder…");
+    const out = []; await walkDir(dir, out);
+    if (!out.length){ toast("No files found in that folder."); return; }
+    addFiles(out);
+  } catch(e){
+    if (e && e.name === "AbortError") return;
+    toast("Can’t open that folder. Try another one.");
+  }
+}
+$("btnFolder").onclick = $("btnAddFolder").onclick = pickFolder;
 $("inFiles").onchange = e => { addFiles([...e.target.files]); e.target.value = ""; };
 $("inFolder").onchange = e => { addFiles([...e.target.files]); e.target.value = ""; };
 
