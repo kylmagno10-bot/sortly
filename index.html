@@ -196,15 +196,19 @@ function toast(msg){
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
 function addFiles(list){
-  const seen = new Set(files.map(f => f.name + "|" + f.size + "|" + f.lastModified));
+  const keyOf = f => (f.webkitRelativePath || f.name) + "|" + f.size + "|" + f.lastModified;
+  const seen = new Set(files.map(x => keyOf(x.file)));
+  let dupes = 0;
   for (const f of list){
-    const key = f.name + "|" + f.size + "|" + f.lastModified;
+    const key = keyOf(f);
+    if (seen.has(key)) dupes++;
     if (seen.has(key) || f.name.startsWith(".")) continue;
     seen.add(key);
     const dot = f.name.lastIndexOf(".");
     const ext = dot > 0 ? f.name.slice(dot+1).toLowerCase() : "";
     files.push({id:nextId++, ov:null, file:f, name:f.name, size:f.size, ext, cat:catOf(ext), type: ext ? ext.toUpperCase() : "NO_EXT"});
   }
+  if (dupes) toast(dupes + " already added – skipped");
   render();
 }
 function recategorize(){ files.forEach(f => f.cat = f.ov || catOf(f.ext)); render(); }
