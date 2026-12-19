@@ -289,8 +289,9 @@ $("btnZip").onclick = async () => {
   if (!window.JSZip){ toast("ZIP tool didn’t load. Check your connection."); return; }
   const btn = $("btnZip"); btn.disabled = true; btn.textContent = "Building ZIP…";
   try {
-    const zip = new JSZip(); const used = new Set();
+    const zip = new JSZip(); const used = new Set(); const bad = [];
     for (const f of files){
+      try { await f.file.slice(0,1).arrayBuffer(); } catch(e){ bad.push(f.name); continue; }
       let base = `${f.cat}/${f.type}/${f.name}`, p = base, n = 1;
       while (used.has(p.toLowerCase())){
         const d = f.name.lastIndexOf(".");
@@ -300,11 +301,13 @@ $("btnZip").onclick = async () => {
       used.add(p.toLowerCase());
       zip.file(p, f.file);
     }
-    const blob = await zip.generateAsync({type:"blob", compression:"STORE"});
+    if (bad.length === files.length){ toast("None of the files can be read anymore. Re-add them."); btn.disabled = false; btn.textContent = "Download sorted ZIP"; return; }
+    const blob = await zip.generateAsync({type:"blob", compression:"STORE", streamFiles:true});
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "sorted-files.zip"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    toast("Saved sorted-files.zip ✓");
+    toast(bad.length ? `Saved ZIP. Skipped ${bad.length} unreadable file${bad.length>1?"s":""}.` : "Saved sorted-files.zip ✓");
   } catch(err){
-    toast("Couldn’t build the ZIP.");
+    console.error(err);
+    toast("Couldn’t build the ZIP (" + (err && (err.name || err.message) || "unknown error") + ").");
   }
   btn.disabled = false; btn.textContent = "Download sorted ZIP";
 };
